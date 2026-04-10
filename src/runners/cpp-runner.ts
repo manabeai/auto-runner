@@ -12,15 +12,18 @@ export function createCppRunner(port: ProcessPort = { execFile }): RunnerAdapter
   return {
     async prepare(target: RunTarget) {
       const binDir = path.join(target.problemDir, ".auto-runner-bin");
-      const binPath = path.join(binDir, "main");
+      const binPath = path.join(binDir, process.platform === "win32" ? "main.exe" : "main");
 
       await mkdir(binDir, { recursive: true });
-      await port.execFile(
+      const compileResult = await port.execFile(
         "g++",
         ["-std=c++20", "-O2", path.basename(target.sourceFile), "-o", binPath],
         "",
         target.problemDir
       );
+      if (compileResult.exitCode !== 0) {
+        throw new Error(compileResult.stderr || `g++ failed with exit code ${compileResult.exitCode}`);
+      }
 
       return {
         async runCase(testCase) {
