@@ -1,0 +1,52 @@
+{
+  "name": "auto-runner",
+  "displayName": "Auto Runner",
+  "version": "0.0.1",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "activationEvents": [
+    "onStartupFinished",
+    "onCommand:autoRunner.runNow",
+    "onView:autoRunner.viewer"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "autoRunner.runNow",
+        "title": "Auto Runner: Run Now"
+      }
+    ],
+    "viewsContainers": {
+      "panel": [
+        {
+          "id": "autoRunner",
+          "title": "Auto Runner",
+          "icon": "media/icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "autoRunner": [
+        {
+          "type": "webview",
+          "id": "autoRunner.viewer",
+          "name": "Latest Run"
+        }
+      ]
+    }
+  },
+  "scripts": {
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "lint": "tsc -p ./ --noEmit",
+    "test": "vscode-test"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.3",
+    "@types/vscode": "^1.90.0",
+    "typescript": "^5.8.3",
+    "vscode-test": "^1.6.1"
+  }
+}
