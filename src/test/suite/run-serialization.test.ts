@@ -12,35 +12,25 @@ describe("run coordinator", () => {
     assert.strictEqual(coordinator.isCurrent(second), true);
   });
 
-  test("serializes runs for the same key while keeping latest token current", async () => {
+  test("aborts an older run as soon as a new run starts for the same key", () => {
     const coordinator = createRunCoordinator();
-    const events: string[] = [];
-    let releaseFirst: (() => void) | undefined;
-    const firstGate = new Promise<void>((resolve) => {
-      releaseFirst = resolve;
-    });
-
     const first = coordinator.start("/workspace/abc001/a/main.cpp");
-    const firstRun = coordinator.enqueue(first, async () => {
-      events.push(`first:start:${coordinator.isCurrent(first)}`);
-      await firstGate;
-      events.push(`first:end:${coordinator.isCurrent(first)}`);
-    });
-
     const second = coordinator.start("/workspace/abc001/a/main.cpp");
-    const secondRun = coordinator.enqueue(second, async () => {
-      events.push(`second:start:${coordinator.isCurrent(second)}`);
-    });
 
-    await new Promise<void>((resolve) => setImmediate(resolve));
-    assert.deepStrictEqual(events, ["first:start:false"]);
+    assert.strictEqual(first.signal.aborted, true);
+    assert.strictEqual(second.signal.aborted, false);
+    assert.strictEqual(coordinator.isCurrent(second), true);
+  });
 
-    releaseFirst?.();
-    await Promise.all([firstRun, secondRun]);
-    assert.deepStrictEqual(events, [
-      "first:start:false",
-      "first:end:false",
-      "second:start:true"
-    ]);
+  test("finish only clears the matching current token", () => {
+    const coordinator = createRunCoordinator();
+    const first = coordinator.start("/workspace/abc001/a/main.cpp");
+    const second = coordinator.start("/workspace/abc001/a/main.cpp");
+
+    coordinator.finish(first);
+    assert.strictEqual(coordinator.isCurrent(second), true);
+
+    coordinator.finish(second);
+    assert.strictEqual(coordinator.isCurrent(second), false);
   });
 });

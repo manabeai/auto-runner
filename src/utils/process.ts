@@ -36,22 +36,70 @@ export async function execCommand(
   input: string,
   cwd: string,
   env?: NodeJS.ProcessEnv,
-  timeoutMs?: number
+  timeoutMs?: number,
+  signal?: AbortSignal
 ): Promise<ExecFileResult> {
   const startedAt = Date.now();
 
   return new Promise((resolve, reject) => {
-    const child = nodeExec(command, { cwd, env: env ? { ...process.env, ...env } : process.env, timeout: timeoutMs }, (error, stdout, stderr) => {
-      resolve({
-        stdout: stdout ?? "",
-        stderr: stderr ?? "",
-        exitCode: error && "code" in error ? Number(error.code) : 0,
-        durationMs: Date.now() - startedAt
-      });
-    });
+    let settled = false;
+    const finishResolve = (result: ExecFileResult) => {
+      if (!settled) {
+        settled = true;
+        resolve(result);
+      }
+    };
+    const finishReject = (error: unknown) => {
+      if (!settled) {
+        settled = true;
+        reject(error);
+      }
+    };
+    const child = nodeExec(
+      command,
+      { cwd, env: env ? { ...process.env, ...env } : process.env, timeout: timeoutMs, signal },
+      (error, stdout, stderr) => {
+        if (isAbortError(error)) {
+          finishReject(error);
+          return;
+        }
 
-    child.on("error", reject);
+        finishResolve({
+          stdout: stdout ?? "",
+          stderr: resolveStderr(stderr, error),
+          exitCode: resolveExitCode(error),
+          durationMs: Date.now() - startedAt
+        });
+      }
+    );
+
+    child.on("error", finishReject);
     child.stdin?.write(input);
     child.stdin?.end();
   });
+}
+
+function isAbortError(error: unknown): error is Error {
+  return error instanceof Error && error.name === "AbortError";
+}
+
+function resolveExitCode(error: unknown): number | null {
+  if (!error || typeof error !== "object" || !("code" in error)) {
+    return 0;
+  }
+
+  const code = Reflect.get(error, "code");
+  return typeof code === "number" ? code : null;
+}
+
+function resolveStderr(stderr: string | undefined, error: unknown): string {
+  if (stderr && stderr.length > 0) {
+    return stderr;
+  }
+
+  if (error instanceof Error && error.message) {
+    return error.message;
+  }
+
+  return "";
 }

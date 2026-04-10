@@ -1,43 +1,41 @@
 {
-  "name": "auto-runner",
-  "displayName": "Auto Runner",
-  "version": "0.0.1",
+  "name": "sample-judge",
+  "displayName": "Sample Judge",
+  "publisher": "manabeai",
+  "description": "Run competitive programming sample tests automatically and inspect stdout/stderr in a dedicated preview panel.",
+  "version": "0.0.2",
+  "license": "MIT",
+  "categories": [
+    "Other"
+  ],
+  "keywords": [
+    "competitive-programming",
+    "samples",
+    "testing",
+    "atcoder"
+  ],
   "engines": {
     "vscode": "^1.90.0"
   },
   "activationEvents": [
     "onStartupFinished",
-    "onCommand:autoRunner.runNow",
-    "onView:autoRunner.viewer"
+    "onCommand:autoRunner.open",
+    "onCommand:autoRunner.runNow"
   ],
   "main": "./out/extension.js",
   "contributes": {
     "commands": [
       {
+        "command": "autoRunner.open",
+        "title": "Sample Judge: Open"
+      },
+      {
         "command": "autoRunner.runNow",
-        "title": "Auto Runner: Run Now"
+        "title": "Sample Judge: Run Now"
       }
     ],
-    "viewsContainers": {
-      "panel": [
-        {
-          "id": "autoRunner",
-          "title": "Auto Runner",
-          "icon": "media/icon.svg"
-        }
-      ]
-    },
-    "views": {
-      "autoRunner": [
-        {
-          "type": "webview",
-          "id": "autoRunner.viewer",
-          "name": "Latest Run"
-        }
-      ]
-    },
     "configuration": {
-      "title": "Auto Runner",
+      "title": "Sample Judge",
       "properties": {
         "autoRunner.profiles.defaultsEnabled": {
           "type": "boolean",
@@ -47,7 +45,7 @@
         "autoRunner.profiles.overrides": {
           "type": "array",
           "default": [],
-          "description": "Override or extend command profiles used by Auto Runner.",
+          "description": "Override or extend command profiles used by Sample Judge.",
           "items": {
             "type": "object",
             "required": ["name", "match", "run"],
@@ -88,6 +86,90 @@
               }
             }
           }
+        },
+        "autoRunner.watch.targets": {
+          "type": "array",
+          "default": [
+            {
+              "language": "rust",
+              "match": ["**/main.rs"],
+              "problemDirTemplate": "{{dir}}"
+            },
+            {
+              "language": "python",
+              "match": ["**/main.py"],
+              "problemDirTemplate": "{{dir}}"
+            },
+            {
+              "language": "cpp",
+              "match": ["**/main.cpp"],
+              "problemDirTemplate": "{{dir}}"
+            }
+          ],
+          "description": "File patterns that trigger Sample Judge, plus how to resolve the problem directory for each match.",
+          "items": {
+            "type": "object",
+            "required": ["language", "match"],
+            "properties": {
+              "language": {
+                "type": "string",
+                "description": "Display language label for the matched source file."
+              },
+              "match": {
+                "type": "array",
+                "description": "Glob patterns matched against saved file paths.",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "problemDirTemplate": {
+                "type": "string",
+                "description": "Template used to resolve the problem directory. Supports {{file}}, {{fileName}}, {{dir}}, and {{problemName}}."
+              }
+            }
+          }
+        },
+        "autoRunner.tests": {
+          "type": "object",
+          "default": {
+            "directory": "tests",
+            "inputPattern": "*.in",
+            "outputPattern": "{{caseName}}.out"
+          },
+          "description": "Rules for finding sample test cases under the problem directory.",
+          "properties": {
+            "directory": {
+              "type": "string",
+              "description": "Directory under the problem directory that contains test files."
+            },
+            "inputPattern": {
+              "type": "string",
+              "description": "Input file pattern. Use * or {{caseName}} as the case-name placeholder."
+            },
+            "outputPattern": {
+              "type": "string",
+              "description": "Output file pattern. Use * or {{caseName}} as the case-name placeholder."
+            }
+          }
+        },
+        "autoRunner.testCaseCreation": {
+          "type": "object",
+          "default": {
+            "nameTemplate": "sample-{{n}}"
+          },
+          "description": "Naming rule used when creating a new empty test case from the preview.",
+          "properties": {
+            "nameTemplate": {
+              "type": "string",
+              "description": "Template for new case names. Use {{n}} for the next sequence number."
+            }
+          }
+        },
+        "autoRunner.runTimeoutSeconds": {
+          "type": "number",
+          "default": 10,
+          "minimum": 1,
+          "description": "Default timeout in seconds for each build or run step. The preview panel can adjust this in 1-second increments."
         }
       }
     }
@@ -96,7 +178,7 @@
     "compile": "tsc -p ./",
     "watch": "tsc -watch -p ./",
     "lint": "tsc -p ./ --noEmit",
-    "test": "npm run compile && node --test out/test/suite/discovery.test.js out/test/suite/test-case-loader.test.js out/test/suite/run-serialization.test.js out/test/suite/orchestrator.test.js out/test/suite/panel-render.test.js out/test/suite/commands.test.js out/test/suite/orchestrator-fixture.test.js out/test/suite/profile-settings.test.js out/test/suite/template-resolver.test.js out/test/suite/command-profile-runner.test.js",
+    "test": "npm run compile && node --test out/test/suite/discovery.test.js out/test/suite/test-case-loader.test.js out/test/suite/run-serialization.test.js out/test/suite/orchestrator.test.js out/test/suite/panel-render.test.js out/test/suite/commands.test.js out/test/suite/orchestrator-fixture.test.js out/test/suite/profile-settings.test.js out/test/suite/template-resolver.test.js out/test/suite/settings.test.js out/test/suite/command-profile-runner.test.js out/test/suite/test-case-editor.test.js out/test/suite/manifest.test.js out/test/suite/launch-config.test.js",
     "manual:extension": "code --extensionDevelopmentPath=."
   },
   "devDependencies": {

@@ -1,6 +1,6 @@
 import * as assert from "assert";
 import { describe, test } from "node:test";
-import { resolveRunNowSourceFile } from "../../core/commands";
+import { resolveRunNowSourceFile, sanitizeRunTimeoutSeconds } from "../../core/commands";
 import { getStateSourceFile } from "../../core/published-state";
 
 describe("run now source resolution", () => {
@@ -34,5 +34,22 @@ describe("run now source resolution", () => {
     });
 
     assert.strictEqual(resolved, undefined);
+  });
+
+  test("treats an idle panel primed with a real file as runnable target", () => {
+    const resolved = getStateSourceFile({
+      kind: "idle",
+      target: {
+        sourceFile: "/workspace/abc001/a/main.py"
+      }
+    });
+
+    assert.strictEqual(resolved, "/workspace/abc001/a/main.py");
+  });
+
+  test("normalizes timeout seconds to positive whole seconds", () => {
+    assert.strictEqual(sanitizeRunTimeoutSeconds(9.6), 10);
+    assert.strictEqual(sanitizeRunTimeoutSeconds(0), 1);
+    assert.strictEqual(sanitizeRunTimeoutSeconds(undefined, 12), 12);
   });
 });

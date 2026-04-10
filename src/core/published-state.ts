@@ -4,7 +4,10 @@ import { RunTarget, TestCaseDefinition } from "./types";
 export type CaseStatus = "failed" | "passed";
 
 export interface PublishedCaseResult extends RunnerCaseResult {
+  input: string;
+  inputFile: string;
   expected: string;
+  outputFile: string;
   name: string;
   status: CaseStatus;
 }
@@ -36,7 +39,10 @@ export function toPublishedCaseResult(
 ): PublishedCaseResult {
   return {
     ...result,
+    input: testCase.input,
+    inputFile: testCase.inputFile,
     expected: testCase.expected,
+    outputFile: testCase.outputFile,
     name: testCase.name,
     status: isPassingResult(testCase, result) ? "passed" : "failed"
   };
@@ -72,6 +78,30 @@ export function getStateSourceFile(state: unknown): string | undefined {
   }
 
   return sourceFile === "No file yet" ? undefined : sourceFile;
+}
+
+export function getStateTarget(state: unknown): RunTarget | undefined {
+  if (!state || typeof state !== "object") {
+    return undefined;
+  }
+
+  const target = Reflect.get(state, "target");
+  if (!target || typeof target !== "object") {
+    return undefined;
+  }
+
+  const sourceFile = Reflect.get(target, "sourceFile");
+  const problemDir = Reflect.get(target, "problemDir");
+  const language = Reflect.get(target, "language");
+  if (typeof sourceFile !== "string" || typeof problemDir !== "string" || typeof language !== "string") {
+    return undefined;
+  }
+
+  return {
+    sourceFile,
+    problemDir,
+    language: language as RunTarget["language"]
+  };
 }
 
 function isPassingResult(testCase: TestCaseDefinition, result: RunnerCaseResult): boolean {

@@ -6,6 +6,7 @@ import { toPublishedCaseResult, OrchestratorState, toSuccessState } from "./publ
 import { readDir, readFile } from "../utils/fs";
 import { resolveRunTarget as defaultResolveRunTarget } from "./discovery";
 import { createRunCoordinator } from "./run-serialization";
+import { RunToken } from "./run-serialization";
 import { loadTestCases as defaultLoadTestCases, FileSystemPort } from "./test-case-loader";
 import { RunTarget, TestCaseDefinition } from "./types";
 
@@ -13,7 +14,11 @@ export interface OrchestratorDependencies {
   resolveRunTarget?(filePath: string): RunTarget | null;
   loadTestCases?(problemDir: string): Promise<TestCaseDefinition[]>;
   resolveProfile?(filePath: string, target: RunTarget): CommandProfile | undefined;
-  prepareProfile?(profile: CommandProfile, target: RunTarget): Promise<PreparedCommandProfileRunner>;
+  prepareProfile?(
+    profile: CommandProfile,
+    target: RunTarget,
+    signal?: AbortSignal
+  ): Promise<PreparedCommandProfileRunner>;
   publish?(state: OrchestratorState): void;
   fsPort?: FileSystemPort;
 }
@@ -37,7 +42,7 @@ export function createOrchestrator(deps: OrchestratorDependencies = {}): Orchest
       const token = coordinator.start(target.sourceFile);
       deps.publish?.({ kind: "running", target });
 
-      await coordinator.enqueue(token, async () => {
+      try {
         let cases: TestCaseDefinition[];
         try {
           cases =
@@ -50,6 +55,10 @@ export function createOrchestrator(deps: OrchestratorDependencies = {}): Orchest
             stage: "load_tests",
             message: toErrorMessage(error)
           });
+          return;
+        }
+
+        if (token.signal.aborted) {
           return;
         }
 
@@ -72,9 +81,13 @@ export function createOrchestrator(deps: OrchestratorDependencies = {}): Orchest
         let prepared;
         try {
           prepared =
-            (await deps.prepareProfile?.(profile, target)) ??
-            (await commandRunner.prepare(profile, createTemplateContext(target.sourceFile)));
+            (await deps.prepareProfile?.(profile, target, token.signal)) ??
+            (await commandRunner.prepare(profile, createTemplateContext(target.sourceFile), token.signal));
         } catch (error) {
+          if (isAbortError(error) || token.signal.aborted) {
+            return;
+          }
+
           publishIfCurrent(token, {
             kind: "error",
             target,
@@ -84,14 +97,25 @@ export function createOrchestrator(deps: OrchestratorDependencies = {}): Orchest
           return;
         }
 
+        if (token.signal.aborted) {
+          return;
+        }
+
         let finalState: OrchestratorState | undefined;
         try {
           const results = [];
           for (const testCase of cases) {
-            results.push(toPublishedCaseResult(testCase, await prepared.run(testCase.input)));
+            if (token.signal.aborted) {
+              return;
+            }
+            results.push(toPublishedCaseResult(testCase, await prepared.run(testCase.input, token.signal)));
           }
           finalState = toSuccessState(target, results);
         } catch (error) {
+          if (isAbortError(error) || token.signal.aborted) {
+            return;
+          }
+
           finalState = {
             kind: "error",
             target,
@@ -101,11 +125,13 @@ export function createOrchestrator(deps: OrchestratorDependencies = {}): Orchest
         }
 
         publishIfCurrent(token, finalState);
-      });
+      } finally {
+        coordinator.finish(token);
+      }
     }
   };
 
-  function publishIfCurrent(token: { key: string; sequence: number }, state: OrchestratorState): void {
+  function publishIfCurrent(token: RunToken, state: OrchestratorState): void {
     if (coordinator.isCurrent(token)) {
       deps.publish?.(state);
     }
@@ -118,4 +144,8 @@ function toErrorMessage(error: unknown): string {
   }
 
   return String(error);
+}
+
+function isAbortError(error: unknown): boolean {
+  return error instanceof Error && error.name === "AbortError";
 }

@@ -1,5 +1,16 @@
 .vscode/**
+.github/**
+.codex
 .superpowers/**
 docs/**
 abc001/**
-src/test/**
+src/**
+out/test/**
+out/**/*.map
+package-lock.json
+tsconfig.json
+.gitignore
+auto-runner-*.vsix
+sample-judge-*.vsix
+sample-judge-local.vsix
+tmp.md

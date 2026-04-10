@@ -43,7 +43,10 @@ describe("orchestrator", () => {
     assert.deepStrictEqual(events[1].cases, [
       {
         name: "sample-1",
+        input: "1\n",
+        inputFile: "",
         expected: "1\n",
+        outputFile: "",
         stdout: "1\n",
         stderr: "",
         exitCode: 0,
@@ -216,5 +219,60 @@ describe("orchestrator", () => {
     await orchestrator.runForFile("/workspace/abc001/a/main.zig");
     assert.deepStrictEqual(events.map((event) => event.kind), ["running", "error"]);
     assert.match(events[1].message, /no profile matched file/);
+  });
+
+  test("aborts an in-flight run when the same file is saved again and only publishes the latest result", async () => {
+    const events: any[] = [];
+    let runCount = 0;
+    const orchestrator = createOrchestrator({
+      resolveRunTarget: () => ({
+        sourceFile: "/workspace/abc001/a/main.py",
+        problemDir: "/workspace/abc001/a",
+        language: "python"
+      }),
+      loadTestCases: async () => [
+        {
+          name: "sample-1",
+          input: "1\n",
+          expected: "1\n",
+          inputFile: "",
+          outputFile: ""
+        }
+      ],
+      resolveProfile: () => pythonProfile,
+      prepareProfile: async (_profile, _target, signal) => ({
+        async run() {
+          runCount += 1;
+          if (runCount === 1) {
+            await new Promise<void>((_resolve, reject) => {
+              const abort = () => {
+                const error = new Error("aborted");
+                error.name = "AbortError";
+                reject(error);
+              };
+
+              if (signal?.aborted) {
+                abort();
+                return;
+              }
+
+              signal?.addEventListener("abort", abort, { once: true });
+            });
+          }
+
+          return { stdout: "1\n", stderr: "", exitCode: 0, durationMs: 1 };
+        }
+      }),
+      publish: (state) => events.push(state)
+    });
+
+    const firstRun = orchestrator.runForFile("/workspace/abc001/a/main.py");
+    await new Promise<void>((resolve) => setImmediate(resolve));
+    const secondRun = orchestrator.runForFile("/workspace/abc001/a/main.py");
+
+    await Promise.all([firstRun, secondRun]);
+
+    assert.deepStrictEqual(events.map((event) => event.kind), ["running", "running", "success"]);
+    assert.strictEqual(events.at(-1)?.summary?.passed, 1);
   });
 });

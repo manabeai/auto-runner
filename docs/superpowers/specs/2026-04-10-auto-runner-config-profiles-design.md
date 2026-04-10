@@ -1,8 +1,8 @@
-# Auto Runner Config Profiles Design
+# Sample Judge Config Profiles Design
 
 ## Goal
 
-Auto Runner の実行方式を、言語ごとの runner class 中心の構成から、`settings.json` ベースの profile 解決方式へ移行する。
+Sample Judge の実行方式を、言語ごとの runner class 中心の構成から、`settings.json` ベースの profile 解決方式へ移行する。
 
 拡張本体は default profiles を内蔵しつつ、ユーザーが VS Code の `settings.json` から profile を上書きまたは追加できるようにする。
 優先順位は次の通りとする。
@@ -107,8 +107,8 @@ Auto Runner の実行方式を、言語ごとの runner class 中心の構成か
   {
     "name": "cpp",
     "match": ["**/main.cpp"],
-    "build": "g++ -std=c++20 -O2 {{fileName}} -o .auto-runner-bin/main",
-    "run": ".auto-runner-bin/main",
+    "build": "g++ -std=c++20 -O2 {{fileName}} -o .sample-judge-bin/main",
+    "run": ".sample-judge-bin/main",
     "cwd": "{{dir}}"
   }
 ]
@@ -198,5 +198,5 @@ profile 解決方式でも、エラーは既存の orchestrator state に合わ�
 
 ## Recommendation
 
-この変更では、Auto Runner の本質を「言語対応」から「profile 解決 + command 実行」へ整理し直す。
+この変更では、Sample Judge の本質を「言語対応」から「profile 解決 + command 実行」へ整理し直す。
 これにより、拡張本体の責務は軽くなり、ユーザーは `settings.json` を通して任意の言語や実行方式を扱えるようになる。

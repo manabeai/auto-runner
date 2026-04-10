@@ -1,4 +1,4 @@
-# Auto Runner VS Code Plugin Design
+# Sample Judge VS Code Plugin Design
 
 ## Goal
 

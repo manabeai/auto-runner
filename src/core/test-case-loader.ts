@@ -1,4 +1,5 @@
 import * as path from "path";
+import { DEFAULT_TEST_DISCOVERY_SETTINGS, extractCaseName, renderCasePattern, TestDiscoverySettings } from "./settings";
 import { TestCaseDefinition } from "./types";
 
 export interface FileSystemPort {
@@ -8,9 +9,10 @@ export interface FileSystemPort {
 
 export async function loadTestCases(
   problemDir: string,
-  fsPort: FileSystemPort
+  fsPort: FileSystemPort,
+  settings: TestDiscoverySettings = DEFAULT_TEST_DISCOVERY_SETTINGS
 ): Promise<TestCaseDefinition[]> {
-  const testsDir = path.join(problemDir, "tests");
+  const testsDir = path.join(problemDir, settings.directory);
   let entries: string[];
   try {
     entries = await fsPort.readDir(testsDir);
@@ -21,13 +23,16 @@ export async function loadTestCases(
 
     throw error;
   }
-  const inputFiles = entries.filter((name) => name.endsWith(".in")).sort();
+
+  const inputEntries = entries
+    .map((name) => ({ name, caseName: extractCaseName(name, settings.inputPattern) }))
+    .filter((entry): entry is { name: string; caseName: string } => typeof entry.caseName === "string")
+    .sort((left, right) => left.name.localeCompare(right.name));
 
   return Promise.all(
-    inputFiles.map(async (inputName) => {
-      const caseName = inputName.slice(0, -3);
-      const outputName = `${caseName}.out`;
-      const inputFile = path.join(testsDir, inputName);
+    inputEntries.map(async ({ name, caseName }) => {
+      const outputName = renderCasePattern(settings.outputPattern, caseName);
+      const inputFile = path.join(testsDir, name);
       const outputFile = path.join(testsDir, outputName);
 
       return {

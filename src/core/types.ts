@@ -1,4 +1,4 @@
-export type SupportedLanguage = "rust" | "python" | "cpp";
+export type SupportedLanguage = string;
 
 export interface RunTarget {
   sourceFile: string;
