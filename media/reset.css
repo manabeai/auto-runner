@@ -1,0 +1,9 @@
+html, body, div, span, h1, h2, h3, p, pre, button, section, article, header, main, details, summary {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+button, input, textarea, select {
+  font: inherit;
+}

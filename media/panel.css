@@ -1,0 +1,175 @@
+:root {
+  color-scheme: light dark;
+  --border: color-mix(in srgb, var(--vscode-editorForeground) 16%, transparent);
+  --danger: #d14d41;
+  --muted: var(--vscode-descriptionForeground);
+  --panel: color-mix(in srgb, var(--vscode-editor-background) 92%, white 8%);
+  --passed: #2e8b57;
+  --shadow: 0 10px 24px rgba(0, 0, 0, 0.12);
+}
+
+body {
+  background:
+    radial-gradient(circle at top right, rgba(255, 200, 120, 0.14), transparent 28%),
+    linear-gradient(180deg, color-mix(in srgb, var(--vscode-sideBar-background) 84%, transparent) 0%, var(--vscode-editor-background) 100%);
+  color: var(--vscode-foreground);
+  font-family: var(--vscode-font-family);
+  line-height: 1.5;
+}
+
+.shell {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px;
+}
+
+.page-header {
+  align-items: flex-start;
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+}
+
+.page-header h1 {
+  font-size: 1rem;
+  overflow-wrap: anywhere;
+}
+
+.eyebrow {
+  color: var(--muted);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  margin-bottom: 4px;
+  text-transform: uppercase;
+}
+
+#run-now {
+  background: var(--vscode-button-background);
+  border: 1px solid transparent;
+  border-radius: 999px;
+  color: var(--vscode-button-foreground);
+  cursor: pointer;
+  padding: 8px 14px;
+}
+
+#run-now:hover {
+  background: var(--vscode-button-hoverBackground);
+}
+
+main, .cases {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.summary-card,
+.message-card,
+.case {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+  padding: 14px;
+}
+
+.message-card.error,
+.case.failed {
+  border-color: color-mix(in srgb, var(--danger) 55%, var(--border));
+}
+
+.summary-card h2,
+.message-card h2,
+.case h2 {
+  font-size: 0.95rem;
+}
+
+.message-card p + p,
+.meta-line {
+  color: var(--muted);
+  margin-top: 8px;
+}
+
+.case-header {
+  align-items: flex-start;
+  display: flex;
+  gap: 8px;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.case-status,
+.meta-item {
+  border-radius: 999px;
+  display: inline-flex;
+  font-size: 0.75rem;
+  padding: 2px 8px;
+}
+
+.case-status {
+  margin-top: 6px;
+  text-transform: uppercase;
+}
+
+.case-status.passed {
+  background: color-mix(in srgb, var(--passed) 18%, transparent);
+  color: var(--passed);
+}
+
+.case-status.failed {
+  background: color-mix(in srgb, var(--danger) 18%, transparent);
+  color: var(--danger);
+}
+
+.case-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: flex-end;
+}
+
+.meta-item {
+  background: color-mix(in srgb, var(--vscode-editorForeground) 10%, transparent);
+  color: var(--muted);
+}
+
+.grid {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+}
+
+.stream h3,
+.stderr summary {
+  color: var(--muted);
+  font-size: 0.75rem;
+  margin-bottom: 6px;
+  text-transform: uppercase;
+}
+
+pre {
+  background: color-mix(in srgb, var(--vscode-editor-background) 88%, black 12%);
+  border: 1px solid color-mix(in srgb, var(--vscode-editorForeground) 10%, transparent);
+  border-radius: 10px;
+  overflow-x: auto;
+  padding: 10px;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.stderr {
+  margin-top: 12px;
+}
+
+.stderr summary {
+  cursor: pointer;
+  list-style: none;
+}
+
+.stderr summary::-webkit-details-marker {
+  display: none;
+}
+
+.stderr pre {
+  margin-top: 8px;
+}

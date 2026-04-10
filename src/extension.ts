@@ -1,9 +1,13 @@
 import * as vscode from "vscode";
 import { RUN_NOW_COMMAND } from "./core/commands";
 import { createOrchestrator } from "./core/orchestrator";
+import { AutoRunnerPanelProvider } from "./view/panel";
 
 export function activate(context: vscode.ExtensionContext): void {
-  const orchestrator = createOrchestrator();
+  const panelProvider = new AutoRunnerPanelProvider(context.extensionUri);
+  const orchestrator = createOrchestrator({
+    publish: (state) => panelProvider.update(state)
+  });
   const runSafely = async (filePath: string): Promise<void> => {
     try {
       await orchestrator.runForFile(filePath);
@@ -11,6 +15,10 @@ export function activate(context: vscode.ExtensionContext): void {
       console.error("auto-runner failed", error);
     }
   };
+
+  context.subscriptions.push(
+    vscode.window.registerWebviewViewProvider(AutoRunnerPanelProvider.viewType, panelProvider)
+  );
 
   context.subscriptions.push(
     vscode.commands.registerCommand(RUN_NOW_COMMAND, () => {
