@@ -24,4 +24,17 @@ describe("loadTestCases", () => {
       }
     ]);
   });
+
+  test("returns empty list when tests directory does not exist", async () => {
+    const cases = await loadTestCases("/tmp", {
+      readFile: async () => "",
+      readDir: async () => {
+        const error = new Error("ENOENT: no such file or directory");
+        (error as NodeJS.ErrnoException).code = "ENOENT";
+        throw error;
+      }
+    });
+
+    assert.deepStrictEqual(cases, []);
+  });
 });

@@ -11,7 +11,16 @@ export async function loadTestCases(
   fsPort: FileSystemPort
 ): Promise<TestCaseDefinition[]> {
   const testsDir = path.join(problemDir, "tests");
-  const entries = await fsPort.readDir(testsDir);
+  let entries: string[];
+  try {
+    entries = await fsPort.readDir(testsDir);
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") {
+      return [];
+    }
+
+    throw error;
+  }
   const inputFiles = entries.filter((name) => name.endsWith(".in")).sort();
 
   return Promise.all(
