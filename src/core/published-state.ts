@@ -67,7 +67,11 @@ export function getStateSourceFile(state: unknown): string | undefined {
   }
 
   const sourceFile = Reflect.get(target, "sourceFile");
-  return typeof sourceFile === "string" && sourceFile.length > 0 ? sourceFile : undefined;
+  if (typeof sourceFile !== "string" || sourceFile.length === 0) {
+    return undefined;
+  }
+
+  return sourceFile === "No file yet" ? undefined : sourceFile;
 }
 
 function isPassingResult(testCase: TestCaseDefinition, result: RunnerCaseResult): boolean {
