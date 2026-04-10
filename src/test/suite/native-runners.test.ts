@@ -32,10 +32,30 @@ describe("native runners", () => {
 
     assert.deepStrictEqual(calls[0], {
       command: "cargo",
-      args: ["run", "--quiet"],
+      args: ["run", "--quiet", "--bin", "a"],
       input: "1\n",
       cwd: "/workspace/abc001/a"
     });
+  });
+
+  test("rust runner fails prepare when bin name cannot be derived", async () => {
+    const runner = createRustRunner({
+      execFile: async () => ({
+        stdout: "",
+        stderr: "",
+        exitCode: 0,
+        durationMs: 1
+      })
+    });
+
+    await assert.rejects(
+      runner.prepare({
+        sourceFile: "/main.rs",
+        problemDir: "/",
+        language: "rust"
+      }),
+      /could not resolve cargo bin name/
+    );
   });
 
   test("cpp runner compiles source and runs compiled binary", async () => {
