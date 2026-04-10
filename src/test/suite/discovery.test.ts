@@ -1,3 +1,6 @@
+declare const suite: (name: string, fn: () => void) => void;
+declare const test: (name: string, fn: () => void | Promise<void>) => void;
+
 import * as assert from "assert";
 import { resolveRunTarget } from "../../core/discovery";
 
