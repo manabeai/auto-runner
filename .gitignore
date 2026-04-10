@@ -3,3 +3,6 @@ out
 .DS_Store
 .auto-runner-bin
 .superpowers
+
+**/target/
+abc001/
