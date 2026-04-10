@@ -41,7 +41,7 @@
     "compile": "tsc -p ./",
     "watch": "tsc -watch -p ./",
     "lint": "tsc -p ./ --noEmit",
-    "test": "vscode-test"
+    "test": "npm run compile && node --test out/test/suite/discovery.test.js out/test/suite/test-case-loader.test.js"
   },
   "devDependencies": {
     "@types/node": "^22.15.3",

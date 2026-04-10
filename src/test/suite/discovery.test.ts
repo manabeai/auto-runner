@@ -1,10 +1,8 @@
-declare const suite: (name: string, fn: () => void) => void;
-declare const test: (name: string, fn: () => void | Promise<void>) => void;
-
 import * as assert from "assert";
+import { describe, test } from "node:test";
 import { resolveRunTarget } from "../../core/discovery";
 
-suite("resolveRunTarget", () => {
+describe("resolveRunTarget", () => {
   test("resolves Rust file to problem directory", () => {
     const result = resolveRunTarget("/workspace/abc001/a/main.rs");
     assert.deepStrictEqual(result, {

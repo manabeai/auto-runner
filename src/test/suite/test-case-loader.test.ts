@@ -1,10 +1,8 @@
-declare const suite: (name: string, fn: () => void) => void;
-declare const test: (name: string, fn: () => void | Promise<void>) => void;
-
 import * as assert from "assert";
+import { describe, test } from "node:test";
 import { loadTestCases } from "../../core/test-case-loader";
 
-suite("loadTestCases", () => {
+describe("loadTestCases", () => {
   test("pairs .in and .out files by basename", async () => {
     const fileMap = new Map<string, string>([
       ["/tmp/tests/sample-1.in", "1 2\n"],
