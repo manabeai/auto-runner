@@ -35,13 +35,68 @@
           "name": "Latest Run"
         }
       ]
+    },
+    "configuration": {
+      "title": "Auto Runner",
+      "properties": {
+        "autoRunner.profiles.defaultsEnabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable bundled default command profiles."
+        },
+        "autoRunner.profiles.overrides": {
+          "type": "array",
+          "default": [],
+          "description": "Override or extend command profiles used by Auto Runner.",
+          "items": {
+            "type": "object",
+            "required": ["name", "match", "run"],
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Unique profile name used for replacement or display."
+              },
+              "match": {
+                "type": "array",
+                "description": "Glob patterns matched against saved file paths.",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "build": {
+                "type": "string",
+                "description": "Optional shell command executed once before running test cases."
+              },
+              "run": {
+                "type": "string",
+                "description": "Shell command executed for each test case with stdin piped from the sample input."
+              },
+              "cwd": {
+                "type": "string",
+                "description": "Optional working directory template. Defaults to the source file directory."
+              },
+              "env": {
+                "type": "object",
+                "description": "Optional environment variables merged into the current process environment.",
+                "additionalProperties": {
+                  "type": "string"
+                }
+              },
+              "timeoutMs": {
+                "type": "number",
+                "description": "Optional timeout in milliseconds for build and run commands."
+              }
+            }
+          }
+        }
+      }
     }
   },
   "scripts": {
     "compile": "tsc -p ./",
     "watch": "tsc -watch -p ./",
     "lint": "tsc -p ./ --noEmit",
-    "test": "npm run compile && node --test out/test/suite/discovery.test.js out/test/suite/test-case-loader.test.js out/test/suite/runner-registry.test.js out/test/suite/python-runner.test.js out/test/suite/native-runners.test.js out/test/suite/run-serialization.test.js out/test/suite/orchestrator.test.js out/test/suite/panel-render.test.js out/test/suite/commands.test.js out/test/suite/orchestrator-fixture.test.js",
+    "test": "npm run compile && node --test out/test/suite/discovery.test.js out/test/suite/test-case-loader.test.js out/test/suite/run-serialization.test.js out/test/suite/orchestrator.test.js out/test/suite/panel-render.test.js out/test/suite/commands.test.js out/test/suite/orchestrator-fixture.test.js out/test/suite/profile-settings.test.js out/test/suite/template-resolver.test.js out/test/suite/command-profile-runner.test.js",
     "manual:extension": "code --extensionDevelopmentPath=."
   },
   "devDependencies": {

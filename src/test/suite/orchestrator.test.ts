@@ -1,8 +1,16 @@
 import * as assert from "assert";
 import { describe, test } from "node:test";
 import { createOrchestrator } from "../../core/orchestrator";
+import { CommandProfile } from "../../core/profiles";
 
 describe("orchestrator", () => {
+  const pythonProfile: CommandProfile = {
+    name: "python",
+    match: ["**/main.py"],
+    run: "python3 {{fileName}}",
+    cwd: "{{dir}}"
+  };
+
   test("runs supported file and emits published pass/fail status", async () => {
     const events: any[] = [];
     const orchestrator = createOrchestrator({
@@ -20,13 +28,10 @@ describe("orchestrator", () => {
           outputFile: ""
         }
       ],
-      getRunner: () => ({
-        async prepare() {
-          return {
-            async runCase() {
-              return { stdout: "1\n", stderr: "", exitCode: 0, durationMs: 1 };
-            }
-          };
+      resolveProfile: () => pythonProfile,
+      prepareProfile: async () => ({
+        async run() {
+          return { stdout: "1\n", stderr: "", exitCode: 0, durationMs: 1 };
         }
       }),
       publish: (state) => events.push(state)
@@ -65,13 +70,10 @@ describe("orchestrator", () => {
           outputFile: ""
         }
       ],
-      getRunner: () => ({
-        async prepare() {
-          return {
-            async runCase() {
-              return { stdout: "3\n", stderr: "debug line\n", exitCode: 0, durationMs: 1 };
-            }
-          };
+      resolveProfile: () => pythonProfile,
+      prepareProfile: async () => ({
+        async run() {
+          return { stdout: "3\n", stderr: "debug line\n", exitCode: 0, durationMs: 1 };
         }
       }),
       publish: (state) => events.push(state)
@@ -99,9 +101,7 @@ describe("orchestrator", () => {
           throw error;
         }
       },
-      getRunner: () => {
-        throw new Error("runner should not be requested when no tests are available");
-      },
+      resolveProfile: () => pythonProfile,
       publish: (state: { kind: string }) => events.push(state.kind)
     });
 
@@ -120,6 +120,7 @@ describe("orchestrator", () => {
       loadTestCases: async () => {
         throw new Error("cannot load tests");
       },
+      resolveProfile: () => pythonProfile,
       publish: (state) => events.push(state)
     });
 
@@ -148,11 +149,10 @@ describe("orchestrator", () => {
           outputFile: ""
         }
       ],
-      getRunner: () => ({
-        async prepare() {
-          throw new Error("prepare failed");
-        }
-      }),
+      resolveProfile: () => pythonProfile,
+      prepareProfile: async () => {
+        throw new Error("prepare failed");
+      },
       publish: (state) => events.push(state)
     });
 
@@ -181,13 +181,10 @@ describe("orchestrator", () => {
           outputFile: ""
         }
       ],
-      getRunner: () => ({
-        async prepare() {
-          return {
-            async runCase() {
-              throw new Error("run failed");
-            }
-          };
+      resolveProfile: () => pythonProfile,
+      prepareProfile: async () => ({
+        async run() {
+          throw new Error("run failed");
         }
       }),
       publish: (state) => events.push(state)
@@ -199,5 +196,25 @@ describe("orchestrator", () => {
     assert.deepStrictEqual(events.map((event) => event.kind), ["running", "error"]);
     assert.strictEqual(events[1].stage, "run");
     assert.strictEqual(events[1].message, "run failed");
+  });
+
+  test("publishes profile resolution error when no profile matches", async () => {
+    const events: any[] = [];
+    const orchestrator = createOrchestrator({
+      resolveRunTarget: () => ({
+        sourceFile: "/workspace/abc001/a/main.zig",
+        problemDir: "/workspace/abc001/a",
+        language: "python"
+      }),
+      loadTestCases: async () => [
+        { name: "sample-1", input: "1\n", expected: "1\n", inputFile: "", outputFile: "" }
+      ],
+      resolveProfile: () => undefined,
+      publish: (state) => events.push(state)
+    });
+
+    await orchestrator.runForFile("/workspace/abc001/a/main.zig");
+    assert.deepStrictEqual(events.map((event) => event.kind), ["running", "error"]);
+    assert.match(events[1].message, /no profile matched file/);
   });
 });

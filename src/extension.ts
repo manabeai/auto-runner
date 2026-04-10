@@ -1,12 +1,27 @@
 import * as vscode from "vscode";
-import { resolveRunNowSourceFile, RUN_NOW_COMMAND } from "./core/commands";
+import {
+  PROFILES_DEFAULTS_ENABLED_SETTING,
+  PROFILES_OVERRIDES_SETTING,
+  resolveRunNowSourceFile,
+  RUN_NOW_COMMAND
+} from "./core/commands";
 import { createOrchestrator } from "./core/orchestrator";
+import { mergeProfiles, resolveProfile } from "./core/profile-settings";
+import { CommandProfile } from "./core/profiles";
 import { AutoRunnerPanelProvider } from "./view/panel";
 
 export function activate(context: vscode.ExtensionContext): void {
   const panelProvider = new AutoRunnerPanelProvider(context.extensionUri);
   const orchestrator = createOrchestrator({
-    publish: (state) => panelProvider.update(state)
+    publish: (state) => panelProvider.update(state),
+    resolveProfile: (filePath) => {
+      const configuration = vscode.workspace.getConfiguration("autoRunner");
+      const defaultsEnabled = configuration.get<boolean>(PROFILES_DEFAULTS_ENABLED_SETTING, true);
+      const overrides = configuration.get<CommandProfile[]>(PROFILES_OVERRIDES_SETTING, []);
+      const profiles = mergeProfiles({ defaultsEnabled, overrides });
+      const relativePath = vscode.workspace.asRelativePath(filePath, false);
+      return resolveProfile(relativePath, profiles) ?? resolveProfile(filePath, profiles);
+    }
   });
   const runSafely = async (filePath: string): Promise<void> => {
     try {
