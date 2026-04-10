@@ -41,7 +41,7 @@
     "compile": "tsc -p ./",
     "watch": "tsc -watch -p ./",
     "lint": "tsc -p ./ --noEmit",
-    "test": "npm run compile && node --test out/test/suite/discovery.test.js out/test/suite/test-case-loader.test.js out/test/suite/runner-registry.test.js out/test/suite/python-runner.test.js out/test/suite/native-runners.test.js out/test/suite/run-serialization.test.js out/test/suite/orchestrator.test.js out/test/suite/panel-render.test.js"
+    "test": "npm run compile && node --test out/test/suite/discovery.test.js out/test/suite/test-case-loader.test.js out/test/suite/runner-registry.test.js out/test/suite/python-runner.test.js out/test/suite/native-runners.test.js out/test/suite/run-serialization.test.js out/test/suite/orchestrator.test.js out/test/suite/panel-render.test.js out/test/suite/commands.test.js"
   },
   "devDependencies": {
     "@types/node": "^22.15.3",

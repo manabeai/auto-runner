@@ -1,11 +1,14 @@
 import * as vscode from "vscode";
 import { RUN_NOW_COMMAND } from "../core/commands";
+import { getStateSourceFile, OrchestratorState } from "../core/published-state";
 import { renderPanelHtml } from "./render";
+
+type PanelState = OrchestratorState | { kind: "idle"; target: { sourceFile: string }; cases: [] };
 
 export class AutoRunnerPanelProvider implements vscode.WebviewViewProvider {
   public static readonly viewType = "autoRunner.viewer";
 
-  private state: unknown = {
+  private state: PanelState = {
     kind: "idle",
     target: { sourceFile: "No file yet" },
     cases: []
@@ -27,7 +30,7 @@ export class AutoRunnerPanelProvider implements vscode.WebviewViewProvider {
 
     view.webview.onDidReceiveMessage((message) => {
       if (message?.type === "run-now") {
-        void vscode.commands.executeCommand(RUN_NOW_COMMAND);
+        void vscode.commands.executeCommand(RUN_NOW_COMMAND, getStateSourceFile(this.state));
       }
     });
 
@@ -40,7 +43,7 @@ export class AutoRunnerPanelProvider implements vscode.WebviewViewProvider {
     this.render();
   }
 
-  update(state: unknown): void {
+  update(state: OrchestratorState): void {
     this.state = state;
     this.render();
   }

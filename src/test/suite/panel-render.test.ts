@@ -6,7 +6,11 @@ describe("renderPanelHtml", () => {
   test("renders stderr section separately from stdout", () => {
     const html = renderPanelHtml({
       kind: "success",
-      target: { sourceFile: "/workspace/abc001/a/main.py" },
+      target: {
+        sourceFile: "/workspace/abc001/a/main.py",
+        problemDir: "/workspace/abc001/a",
+        language: "python"
+      },
       summary: { passed: 0, total: 1 },
       cases: [
         {
@@ -14,6 +18,7 @@ describe("renderPanelHtml", () => {
           expected: "2\n",
           stdout: "3\n",
           stderr: "debug line\n",
+          exitCode: 0,
           durationMs: 3,
           status: "failed"
         }

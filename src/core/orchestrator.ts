@@ -1,25 +1,11 @@
 import { createRunnerRegistry } from "../runners/registry";
+import { toPublishedCaseResult, OrchestratorState, toSuccessState } from "./published-state";
 import { readDir, readFile } from "../utils/fs";
 import { resolveRunTarget as defaultResolveRunTarget } from "./discovery";
 import { createRunCoordinator } from "./run-serialization";
 import { loadTestCases as defaultLoadTestCases, FileSystemPort } from "./test-case-loader";
 import { RunTarget, SupportedLanguage, TestCaseDefinition } from "./types";
-import { RunnerAdapter, RunnerCaseResult } from "../runners/adapter";
-
-export interface RunCaseResult extends RunnerCaseResult {
-  testCase: TestCaseDefinition;
-}
-
-export type OrchestratorState =
-  | { kind: "running"; target: RunTarget }
-  | { kind: "no_tests"; target: RunTarget; cases: [] }
-  | { kind: "success"; target: RunTarget; cases: RunCaseResult[] }
-  | {
-      kind: "error";
-      target: RunTarget;
-      stage: "load_tests" | "prepare" | "run";
-      message: string;
-    };
+import { RunnerAdapter } from "../runners/adapter";
 
 export interface OrchestratorDependencies {
   resolveRunTarget?(filePath: string): RunTarget | null;
@@ -95,11 +81,11 @@ export function createOrchestrator(deps: OrchestratorDependencies = {}): Orchest
 
         let finalState: OrchestratorState | undefined;
         try {
-          const results: RunCaseResult[] = [];
+          const results = [];
           for (const testCase of cases) {
-            results.push({ testCase, ...(await prepared.runCase(testCase)) });
+            results.push(toPublishedCaseResult(testCase, await prepared.runCase(testCase)));
           }
-          finalState = { kind: "success", target, cases: results };
+          finalState = toSuccessState(target, results);
         } catch (error) {
           finalState = {
             kind: "error",

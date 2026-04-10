@@ -1,3 +1,5 @@
+import { OrchestratorState, PublishedCaseResult } from "../core/published-state";
+
 interface RenderAssets {
   cspSource?: string;
   nonce?: string;
@@ -6,17 +8,9 @@ interface RenderAssets {
   scriptUri?: string;
 }
 
-interface NormalizedCase {
-  durationMs?: number;
-  expected: string;
-  exitCode?: number;
-  name: string;
-  status: "failed" | "passed";
-  stderr: string;
-  stdout: string;
-}
+type PanelState = OrchestratorState | { kind: "idle"; target: { sourceFile: string }; cases: [] };
 
-export function renderPanelHtml(state: any, assets: RenderAssets = {}): string {
+export function renderPanelHtml(state: PanelState, assets: RenderAssets = {}): string {
   const resolvedState = state ?? { kind: "idle", target: { sourceFile: "No file yet" }, cases: [] };
   const sourceFile = resolvedState?.target?.sourceFile ?? "No file yet";
 
@@ -49,7 +43,7 @@ export function renderPanelHtml(state: any, assets: RenderAssets = {}): string {
   `;
 }
 
-function renderBody(state: any): string {
+function renderBody(state: PanelState): string {
   switch (state.kind) {
     case "running":
       return renderMessageCard("Running...", "Executing sample tests for the latest saved file.");
@@ -64,28 +58,22 @@ function renderBody(state: any): string {
   }
 }
 
-function renderSuccessBody(state: any): string {
-  const cases = normalizeCases(state.cases ?? []);
-  const summary = state.summary ?? {
-    passed: cases.filter((testCase) => testCase.status === "passed").length,
-    total: cases.length
-  };
-
+function renderSuccessBody(state: Extract<PanelState, { kind: "success" }>): string {
   const casesHtml =
-    cases.length === 0
+    state.cases.length === 0
       ? `<section class="message-card"><p>No test cases were captured.</p></section>`
-      : cases.map((testCase) => renderCase(testCase)).join("");
+      : state.cases.map((testCase) => renderCase(testCase)).join("");
 
   return `
     <section class="summary-card">
       <p class="eyebrow">Summary</p>
-      <h2>${summary.passed}/${summary.total} passed</h2>
+      <h2>${state.summary.passed}/${state.summary.total} passed</h2>
     </section>
     <section class="cases">${casesHtml}</section>
   `;
 }
 
-function renderCase(testCase: NormalizedCase): string {
+function renderCase(testCase: PublishedCaseResult): string {
   const duration = typeof testCase.durationMs === "number" ? `${testCase.durationMs} ms` : "";
   const exitCode =
     typeof testCase.exitCode === "number" ? `<span class="meta-item">exit ${testCase.exitCode}</span>` : "";
@@ -125,7 +113,7 @@ function renderCase(testCase: NormalizedCase): string {
   `;
 }
 
-function renderErrorCard(state: any): string {
+function renderErrorCard(state: Extract<PanelState, { kind: "error" }>): string {
   const stage = state.stage ? `<p class="meta-line">Stage: ${escapeHtml(String(state.stage))}</p>` : "";
   const message = state.message ? escapeHtml(String(state.message)) : "Unexpected error";
 
@@ -146,31 +134,6 @@ function renderMessageCard(title: string, message: string): string {
       <p>${escapeHtml(message)}</p>
     </section>
   `;
-}
-
-function normalizeCases(rawCases: any[]): NormalizedCase[] {
-  return rawCases.map((testCase) => {
-    const expected = String(testCase.expected ?? testCase.testCase?.expected ?? "");
-    const stdout = String(testCase.stdout ?? "");
-    const stderr = String(testCase.stderr ?? "");
-    const exitCode = typeof testCase.exitCode === "number" ? testCase.exitCode : undefined;
-    const status =
-      testCase.status === "passed" || testCase.status === "failed"
-        ? testCase.status
-        : stdout === expected && (exitCode ?? 0) === 0
-          ? "passed"
-          : "failed";
-
-    return {
-      durationMs: typeof testCase.durationMs === "number" ? testCase.durationMs : undefined,
-      expected,
-      exitCode,
-      name: String(testCase.name ?? testCase.testCase?.name ?? "unnamed"),
-      status,
-      stderr,
-      stdout
-    };
-  });
 }
 
 function renderStyles(assets: RenderAssets): string {

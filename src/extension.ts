@@ -1,5 +1,5 @@
 import * as vscode from "vscode";
-import { RUN_NOW_COMMAND } from "./core/commands";
+import { resolveRunNowSourceFile, RUN_NOW_COMMAND } from "./core/commands";
 import { createOrchestrator } from "./core/orchestrator";
 import { AutoRunnerPanelProvider } from "./view/panel";
 
@@ -21,10 +21,10 @@ export function activate(context: vscode.ExtensionContext): void {
   );
 
   context.subscriptions.push(
-    vscode.commands.registerCommand(RUN_NOW_COMMAND, () => {
-      const editor = vscode.window.activeTextEditor;
-      if (editor) {
-        void runSafely(editor.document.uri.fsPath);
+    vscode.commands.registerCommand(RUN_NOW_COMMAND, (requestedFilePath?: unknown) => {
+      const filePath = resolveRunNowSourceFile(requestedFilePath, vscode.window.activeTextEditor?.document.uri.fsPath);
+      if (filePath) {
+        void runSafely(filePath);
       }
     })
   );

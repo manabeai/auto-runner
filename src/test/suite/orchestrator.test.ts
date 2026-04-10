@@ -3,8 +3,8 @@ import { describe, test } from "node:test";
 import { createOrchestrator } from "../../core/orchestrator";
 
 describe("orchestrator", () => {
-  test("runs supported file and emits run result", async () => {
-    const events: string[] = [];
+  test("runs supported file and emits published pass/fail status", async () => {
+    const events: any[] = [];
     const orchestrator = createOrchestrator({
       resolveRunTarget: () => ({
         sourceFile: "/workspace/abc001/a/main.py",
@@ -29,11 +29,58 @@ describe("orchestrator", () => {
           };
         }
       }),
-      publish: (state: { kind: string }) => events.push(state.kind)
+      publish: (state) => events.push(state)
     });
 
     await orchestrator.runForFile("/workspace/abc001/a/main.py");
-    assert.deepStrictEqual(events, ["running", "success"]);
+    assert.deepStrictEqual(events.map((event) => event.kind), ["running", "success"]);
+    assert.deepStrictEqual(events[1].summary, { passed: 1, total: 1 });
+    assert.deepStrictEqual(events[1].cases, [
+      {
+        name: "sample-1",
+        expected: "1\n",
+        stdout: "1\n",
+        stderr: "",
+        exitCode: 0,
+        durationMs: 1,
+        status: "passed"
+      }
+    ]);
+  });
+
+  test("marks failed cases before publishing success state", async () => {
+    const events: any[] = [];
+    const orchestrator = createOrchestrator({
+      resolveRunTarget: () => ({
+        sourceFile: "/workspace/abc001/a/main.py",
+        problemDir: "/workspace/abc001/a",
+        language: "python"
+      }),
+      loadTestCases: async () => [
+        {
+          name: "sample-1",
+          input: "1\n",
+          expected: "2\n",
+          inputFile: "",
+          outputFile: ""
+        }
+      ],
+      getRunner: () => ({
+        async prepare() {
+          return {
+            async runCase() {
+              return { stdout: "3\n", stderr: "debug line\n", exitCode: 0, durationMs: 1 };
+            }
+          };
+        }
+      }),
+      publish: (state) => events.push(state)
+    });
+
+    await orchestrator.runForFile("/workspace/abc001/a/main.py");
+    assert.deepStrictEqual(events.map((event) => event.kind), ["running", "success"]);
+    assert.deepStrictEqual(events[1].summary, { passed: 0, total: 1 });
+    assert.strictEqual(events[1].cases[0].status, "failed");
   });
 
   test("emits no_tests when tests directory is missing", async () => {
