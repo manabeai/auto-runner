@@ -1,9 +1,7 @@
-export type SupportedLanguage = string;
-
 export interface RunTarget {
   sourceFile: string;
   problemDir: string;
-  language: SupportedLanguage;
+  profileName: string;
 }
 
 export interface TestCaseDefinition {

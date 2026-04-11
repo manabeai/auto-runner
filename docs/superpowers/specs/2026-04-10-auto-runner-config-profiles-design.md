@@ -86,6 +86,12 @@ Sample Judge の実行方式を、言語ごとの runner class 中心の構成�
 - `{{dir}}`: 問題ディレクトリの絶対パス
 - `{{problemName}}`: 問題ディレクトリ名。たとえば `abc001/a` なら `a`
 
+### Problem directory resolution
+
+- 各 profile は `problemDirTemplate` を optional で持てる
+- 未指定時は `{{dir}}` を使う
+- 保存ファイルに `match` した profile が、そのまま問題ディレクトリ解決も担当する
+
 ### Default profiles
 
 拡張内の default profiles は最初は次の 3 つを持つ。
@@ -96,20 +102,23 @@ Sample Judge の実行方式を、言語ごとの runner class 中心の構成�
     "name": "python",
     "match": ["**/main.py"],
     "run": "python3 {{fileName}}",
-    "cwd": "{{dir}}"
+    "cwd": "{{dir}}",
+    "problemDirTemplate": "{{dir}}"
   },
   {
     "name": "rust",
     "match": ["**/main.rs"],
     "run": "cargo run --quiet --bin {{problemName}}",
-    "cwd": "{{dir}}"
+    "cwd": "{{dir}}",
+    "problemDirTemplate": "{{dir}}"
   },
   {
     "name": "cpp",
     "match": ["**/main.cpp"],
     "build": "g++ -std=c++20 -O2 {{fileName}} -o .sample-judge-bin/main",
     "run": ".sample-judge-bin/main",
-    "cwd": "{{dir}}"
+    "cwd": "{{dir}}",
+    "problemDirTemplate": "{{dir}}"
   }
 ]
 ```
@@ -159,8 +168,14 @@ Sample Judge の実行方式を、言語ごとの runner class 中心の構成�
 
 ### 5. Orchestrator integration
 
-- orchestrator は「言語」ではなく「resolved profile」を見る
+- orchestrator は `profileName` と resolved profile を見る
 - publish state、Viewer、`tests` の流れは維持する
+
+### 6. Problem directory integration
+
+- 保存ファイルの判定は `profiles.match` だけで行う
+- 問題ディレクトリ解決は、選ばれた profile の `problemDirTemplate` を使う
+- `problemDirTemplate` が無い場合は `{{dir}}` を使う
 
 ## Migration Strategy
 

@@ -10,7 +10,7 @@ describe("renderPanelHtml", () => {
         target: {
           sourceFile: "/workspace/abc001/a/main.py",
           problemDir: "/workspace/abc001/a",
-          language: "python"
+          profileName: "python"
         },
         summary: { passed: 0, total: 1 },
         cases: [

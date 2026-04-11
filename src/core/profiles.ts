@@ -4,6 +4,7 @@ export interface CommandProfile {
   build?: string;
   run: string;
   cwd?: string;
+  problemDirTemplate?: string;
   env?: Record<string, string>;
   timeoutMs?: number;
 }
@@ -18,19 +19,22 @@ export const DEFAULT_PROFILES: CommandProfile[] = [
     name: "python",
     match: ["**/main.py"],
     run: "python3 {{fileName}}",
-    cwd: "{{dir}}"
+    cwd: "{{dir}}",
+    problemDirTemplate: "{{dir}}"
   },
   {
     name: "rust",
     match: ["**/main.rs"],
     run: "cargo run --quiet --bin {{problemName}}",
-    cwd: "{{dir}}"
+    cwd: "{{dir}}",
+    problemDirTemplate: "{{dir}}"
   },
   {
     name: "cpp",
     match: ["**/main.cpp"],
     build: "mkdir -p .sample-judge-bin && g++ -std=c++20 -O2 {{fileName}} -o .sample-judge-bin/main",
     run: ".sample-judge-bin/main",
-    cwd: "{{dir}}"
+    cwd: "{{dir}}",
+    problemDirTemplate: "{{dir}}"
   }
 ];

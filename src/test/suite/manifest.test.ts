@@ -22,6 +22,9 @@ describe("extension manifest", () => {
     assert.ok(manifest.categories.length > 0);
     assert.ok(Array.isArray(manifest.keywords));
     assert.ok(manifest.keywords.length > 0);
+    assert.strictEqual(manifest.homepage, "https://github.com/manabeai/auto-runner");
+    assert.strictEqual(manifest.bugs?.url, "https://github.com/manabeai/auto-runner/issues");
+    assert.strictEqual(manifest.repository?.url, "https://github.com/manabeai/auto-runner.git");
   });
 
   test("registers command-driven preview instead of a sidebar view", () => {
@@ -35,12 +38,12 @@ describe("extension manifest", () => {
     assert.strictEqual(manifest.contributes?.views, undefined);
   });
 
-  test("declares configurable watch and test-discovery settings", () => {
+  test("declares configurable profile and test-discovery settings", () => {
     const manifestPath = path.join(process.cwd(), "package.json");
     const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
     const properties = manifest.contributes?.configuration?.properties ?? {};
 
-    assert.ok(properties["autoRunner.watch.targets"]);
+    assert.ok(properties["autoRunner.profiles.overrides"]);
     assert.ok(properties["autoRunner.tests"]);
     assert.ok(properties["autoRunner.testCaseCreation"]);
     assert.ok(properties["autoRunner.runTimeoutSeconds"]);

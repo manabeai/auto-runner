@@ -17,7 +17,7 @@ describe("orchestrator", () => {
       resolveRunTarget: () => ({
         sourceFile: "/workspace/abc001/a/main.py",
         problemDir: "/workspace/abc001/a",
-        language: "python"
+        profileName: "python"
       }),
       loadTestCases: async () => [
         {
@@ -62,7 +62,7 @@ describe("orchestrator", () => {
       resolveRunTarget: () => ({
         sourceFile: "/workspace/abc001/a/main.py",
         problemDir: "/workspace/abc001/a",
-        language: "python"
+        profileName: "python"
       }),
       loadTestCases: async () => [
         {
@@ -94,7 +94,7 @@ describe("orchestrator", () => {
       resolveRunTarget: () => ({
         sourceFile: "/workspace/abc001/a/main.py",
         problemDir: "/workspace/abc001/a",
-        language: "python"
+        profileName: "python"
       }),
       fsPort: {
         readFile: async () => "",
@@ -118,7 +118,7 @@ describe("orchestrator", () => {
       resolveRunTarget: () => ({
         sourceFile: "/workspace/abc001/a/main.py",
         problemDir: "/workspace/abc001/a",
-        language: "python"
+        profileName: "python"
       }),
       loadTestCases: async () => {
         throw new Error("cannot load tests");
@@ -141,7 +141,7 @@ describe("orchestrator", () => {
       resolveRunTarget: () => ({
         sourceFile: "/workspace/abc001/a/main.py",
         problemDir: "/workspace/abc001/a",
-        language: "python"
+        profileName: "python"
       }),
       loadTestCases: async () => [
         {
@@ -173,7 +173,7 @@ describe("orchestrator", () => {
       resolveRunTarget: () => ({
         sourceFile: "/workspace/abc001/a/main.py",
         problemDir: "/workspace/abc001/a",
-        language: "python"
+        profileName: "python"
       }),
       loadTestCases: async () => [
         {
@@ -207,7 +207,7 @@ describe("orchestrator", () => {
       resolveRunTarget: () => ({
         sourceFile: "/workspace/abc001/a/main.zig",
         problemDir: "/workspace/abc001/a",
-        language: "python"
+        profileName: "zig"
       }),
       loadTestCases: async () => [
         { name: "sample-1", input: "1\n", expected: "1\n", inputFile: "", outputFile: "" }
@@ -228,7 +228,7 @@ describe("orchestrator", () => {
       resolveRunTarget: () => ({
         sourceFile: "/workspace/abc001/a/main.py",
         problemDir: "/workspace/abc001/a",
-        language: "python"
+        profileName: "python"
       }),
       loadTestCases: async () => [
         {

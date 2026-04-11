@@ -22,7 +22,7 @@
 
 1. ユーザーが問題ディレクトリ内の `main.rs`、`main.py`、`main.cpp` のいずれかを編集する
 2. 保存すると、拡張が短いデバウンス後にその問題ディレクトリを解決する
-3. `tests` ディレクトリ内のテストケースを収集し、言語に対応する runner adapter が順次実行する
+3. `tests` ディレクトリ内のテストケースを収集し、解決された profile に対応する実行設定で順次実行する
 4. Viewer は「最後に保存したファイル」の最新結果だけを表示する
 5. 各テストケースについて `stdout` を解答、`stderr` をデバッグ出力として分離表示する
 
@@ -43,10 +43,10 @@
 - 実行ジョブをキューイングし、古いジョブを stale 扱いにする
 - Viewer に流す正規化済みの実行結果を組み立てる
 
-### 2. Runner adapter layer
+### 2. Command profile layer
 
-- Rust、Python、C++ ごとに adapter を持つ
-- 各 adapter は build / run の手順を隠蔽する
+- profile ごとに `match / build / run / cwd / env` を持つ
+- 各 profile は build / run の手順を宣言的に表す
 - Orchestrator からは共通契約で呼び出す
 - 実行結果として `stdout`、`stderr`、`exitCode`、`durationMs` を返す
 
@@ -62,7 +62,7 @@
 
 - `sourceFile`: 保存された `main.rs` / `main.py` / `main.cpp`
 - `problemDir`: 実行対象の問題ディレクトリ
-- `language`: Rust / Python / C++
+- `profileName`: 実行に使う command profile 名
 
 ### Test case result
 
@@ -95,16 +95,9 @@
 
 ## Runner Interface
 
-VS Code 拡張本体は言語差分に深入りせず、以下のインタフェースで各 adapter を扱う。
+VS Code 拡張本体は言語差分に深入りせず、profile 解決と command 実行で扱う。
 
-- `canHandle(sourceFile)`
-- `prepare(problemDir, sourceFile)`
-- `runCase(problemDir, testCase)`
-- `dispose()` optional
-
-Adapter は以下の責務を持つ。
-
-- 実行に必要なコマンドを解決する
+- profile 解決で対象ファイルを判定する
 - build が必要なら事前に build を行う
 - 各テストケースに対して標準入力を渡して実行する
 - 標準出力と標準エラーを分離して返す

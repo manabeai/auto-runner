@@ -12,8 +12,7 @@ import {
   resolveRunNowSourceFile,
   RUN_NOW_COMMAND,
   TESTS_SETTING,
-  TEST_CASE_CREATION_SETTING,
-  WATCH_TARGETS_SETTING
+  TEST_CASE_CREATION_SETTING
 } from "./core/commands";
 import { createOrchestrator } from "./core/orchestrator";
 import { mergeProfiles, resolveProfile } from "./core/profile-settings";
@@ -21,15 +20,13 @@ import { CommandProfile } from "./core/profiles";
 import {
   DEFAULT_TEST_CASE_CREATION_SETTINGS,
   DEFAULT_TEST_DISCOVERY_SETTINGS,
-  DEFAULT_WATCH_TARGETS,
   describeTestDiscoverySettings,
   sanitizeTestCaseCreationSettings,
-  sanitizeTestDiscoverySettings,
-  sanitizeWatchTargets
+  sanitizeTestDiscoverySettings
 } from "./core/settings";
 import { createEmptyTestCase } from "./core/test-case-editor";
 import { loadTestCases } from "./core/test-case-loader";
-import { resolveRunTarget } from "./core/discovery";
+import { resolveRunTargetForProfile } from "./core/discovery";
 import { readDir, readFile } from "./utils/fs";
 import { AutoRunnerPanel, PanelUiSettings } from "./view/panel";
 
@@ -41,10 +38,6 @@ export function activate(context: vscode.ExtensionContext): void {
     const timeoutSeconds = sanitizeRunTimeoutSeconds(
       configuration.get<number>(RUN_TIMEOUT_SECONDS_SETTING),
       DEFAULT_RUN_TIMEOUT_SECONDS
-    );
-    const watchTargets = sanitizeWatchTargets(
-      configuration.get(WATCH_TARGETS_SETTING),
-      DEFAULT_WATCH_TARGETS
     );
     const testDiscovery = sanitizeTestDiscoverySettings(
       configuration.get(TESTS_SETTING),
@@ -59,7 +52,6 @@ export function activate(context: vscode.ExtensionContext): void {
       defaultsEnabled,
       overrides,
       timeoutSeconds,
-      watchTargets,
       testDiscovery,
       testCaseCreation
     };
@@ -78,17 +70,19 @@ export function activate(context: vscode.ExtensionContext): void {
     publish: (state) => panel.update(state),
     resolveRunTarget: (filePath) => {
       const settings = readConfiguration();
-      return resolveRunTarget(filePath, settings.watchTargets);
+      const profiles = mergeProfiles({ defaultsEnabled: settings.defaultsEnabled, overrides: settings.overrides });
+      const relativePath = vscode.workspace.asRelativePath(filePath, false);
+      const profile = resolveProfile(relativePath, profiles) ?? resolveProfile(filePath, profiles);
+      return profile ? resolveRunTargetForProfile(filePath, profile) : null;
     },
     loadTestCases: async (problemDir) => {
       const settings = readConfiguration();
       return loadTestCases(problemDir, { readDir, readFile }, settings.testDiscovery);
     },
-    resolveProfile: (filePath) => {
+    resolveProfile: (_filePath, target) => {
       const settings = readConfiguration();
       const profiles = mergeProfiles({ defaultsEnabled: settings.defaultsEnabled, overrides: settings.overrides });
-      const relativePath = vscode.workspace.asRelativePath(filePath, false);
-      const profile = resolveProfile(relativePath, profiles) ?? resolveProfile(filePath, profiles);
+      const profile = profiles.find((candidate) => candidate.name === target.profileName);
       return profile ? { ...profile, timeoutMs: panel.getTimeoutMs() } : undefined;
     }
   });
@@ -182,7 +176,6 @@ export function activate(context: vscode.ExtensionContext): void {
       if (
         event.affectsConfiguration(`autoRunner.${RUN_TIMEOUT_SECONDS_SETTING}`) ||
         event.affectsConfiguration(`autoRunner.${TESTS_SETTING}`) ||
-        event.affectsConfiguration(`autoRunner.${WATCH_TARGETS_SETTING}`) ||
         event.affectsConfiguration(`autoRunner.${TEST_CASE_CREATION_SETTING}`)
       ) {
         panel.applyUiSettings(readPanelUiSettings());

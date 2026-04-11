@@ -5,7 +5,6 @@ export const ADD_TEST_CASE_COMMAND = "autoRunner.addTestCase";
 export const PROFILES_DEFAULTS_ENABLED_SETTING = "profiles.defaultsEnabled";
 export const PROFILES_OVERRIDES_SETTING = "profiles.overrides";
 export const RUN_TIMEOUT_SECONDS_SETTING = "runTimeoutSeconds";
-export const WATCH_TARGETS_SETTING = "watch.targets";
 export const TESTS_SETTING = "tests";
 export const TEST_CASE_CREATION_SETTING = "testCaseCreation";
 export const DEFAULT_RUN_TIMEOUT_SECONDS = 10;

@@ -3,20 +3,13 @@ import { describe, test } from "node:test";
 import {
   DEFAULT_TEST_CASE_CREATION_SETTINGS,
   DEFAULT_TEST_DISCOVERY_SETTINGS,
-  DEFAULT_WATCH_TARGETS,
   describeTestDiscoverySettings,
   renderCasePattern,
   sanitizeTestCaseCreationSettings,
-  sanitizeTestDiscoverySettings,
-  sanitizeWatchTargets
+  sanitizeTestDiscoverySettings
 } from "../../core/settings";
 
 describe("settings helpers", () => {
-  test("falls back to default watch targets when config is invalid", () => {
-    const targets = sanitizeWatchTargets("invalid", DEFAULT_WATCH_TARGETS);
-    assert.deepStrictEqual(targets, DEFAULT_WATCH_TARGETS);
-  });
-
   test("accepts custom test discovery settings", () => {
     const settings = sanitizeTestDiscoverySettings(
       {

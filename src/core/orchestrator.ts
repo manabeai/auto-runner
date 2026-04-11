@@ -1,4 +1,3 @@
-import { resolveProfile as defaultResolveProfile } from "./profile-settings";
 import { CommandProfile, DEFAULT_PROFILES } from "./profiles";
 import { createTemplateContext } from "./template-resolver";
 import { createCommandProfileRunner, PreparedCommandProfileRunner } from "../runners/command-profile-runner";
@@ -34,7 +33,7 @@ export function createOrchestrator(deps: OrchestratorDependencies = {}): Orchest
 
   return {
     async runForFile(filePath: string) {
-      const target = deps.resolveRunTarget?.(filePath) ?? defaultResolveRunTarget(filePath);
+      const target = deps.resolveRunTarget?.(filePath) ?? defaultResolveRunTarget(filePath, DEFAULT_PROFILES);
       if (!target) {
         return;
       }
@@ -67,7 +66,9 @@ export function createOrchestrator(deps: OrchestratorDependencies = {}): Orchest
           return;
         }
 
-        const profile = deps.resolveProfile?.(target.sourceFile, target) ?? defaultResolveProfile(target.sourceFile, DEFAULT_PROFILES);
+        const profile =
+          deps.resolveProfile?.(target.sourceFile, target) ??
+          DEFAULT_PROFILES.find((candidate) => candidate.name === target.profileName);
         if (!profile) {
           publishIfCurrent(token, {
             kind: "error",

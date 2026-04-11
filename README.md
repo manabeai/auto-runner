@@ -12,7 +12,7 @@ It watches configured solution files when you save them, runs sample test cases 
 - Per-case result cards with separated `stdout` and `stderr`
 - In-panel editing and creation for sample test cases
 - Empty-state and error-state handling in the viewer
-- Configurable watch targets, test directories, and input/output naming rules
+- Configurable command profiles, problem-directory rules, and test-case naming/layout rules
 
 ## Supported workflows
 
@@ -32,7 +32,7 @@ tests/sample-1.out
 You can override this in `settings.json`, including:
 
 - Which saved files should trigger Sample Judge
-- How to resolve the problem directory for a matched source file
+- How to resolve the problem directory for each matched profile
 - Which directory contains test cases
 - How input/output files map to each case name
 - How newly added test cases should be named
@@ -41,10 +41,12 @@ Example:
 
 ```json
 {
-  "autoRunner.watch.targets": [
+  "autoRunner.profiles.overrides": [
     {
-      "language": "python",
+      "name": "python",
       "match": ["**/solve.py"],
+      "run": "python3 {{fileName}}",
+      "cwd": "{{dir}}",
       "problemDirTemplate": "{{dir}}/.."
     }
   ],

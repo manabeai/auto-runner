@@ -1,13 +1,5 @@
-import { SupportedLanguage } from "./types";
-
 const CASE_NAME_TOKEN = "{{caseName}}";
 const SEQUENCE_TOKEN = "{{n}}";
-
-export interface WatchTargetSetting {
-  language: SupportedLanguage;
-  match: string[];
-  problemDirTemplate: string;
-}
 
 export interface TestDiscoverySettings {
   directory: string;
@@ -19,12 +11,6 @@ export interface TestCaseCreationSettings {
   nameTemplate: string;
 }
 
-export const DEFAULT_WATCH_TARGETS: WatchTargetSetting[] = [
-  { language: "rust", match: ["**/main.rs"], problemDirTemplate: "{{dir}}" },
-  { language: "python", match: ["**/main.py"], problemDirTemplate: "{{dir}}" },
-  { language: "cpp", match: ["**/main.cpp"], problemDirTemplate: "{{dir}}" }
-];
-
 export const DEFAULT_TEST_DISCOVERY_SETTINGS: TestDiscoverySettings = {
   directory: "tests",
   inputPattern: "*.in",
@@ -34,21 +20,6 @@ export const DEFAULT_TEST_DISCOVERY_SETTINGS: TestDiscoverySettings = {
 export const DEFAULT_TEST_CASE_CREATION_SETTINGS: TestCaseCreationSettings = {
   nameTemplate: "sample-{{n}}"
 };
-
-export function sanitizeWatchTargets(
-  value: unknown,
-  fallback: WatchTargetSetting[] = DEFAULT_WATCH_TARGETS
-): WatchTargetSetting[] {
-  if (!Array.isArray(value)) {
-    return cloneWatchTargets(fallback);
-  }
-
-  const sanitized = value
-    .map((item) => sanitizeWatchTarget(item))
-    .filter((item): item is WatchTargetSetting => Boolean(item));
-
-  return sanitized.length > 0 ? sanitized : cloneWatchTargets(fallback);
-}
 
 export function sanitizeTestDiscoverySettings(
   value: unknown,
@@ -100,33 +71,6 @@ export function readSequenceNumbers(names: string[], template: string): number[]
     .filter((value) => Number.isFinite(value));
 }
 
-function sanitizeWatchTarget(value: unknown): WatchTargetSetting | undefined {
-  if (!value || typeof value !== "object") {
-    return undefined;
-  }
-
-  const language = Reflect.get(value, "language");
-  const match = Reflect.get(value, "match");
-  const problemDirTemplate = Reflect.get(value, "problemDirTemplate");
-  if (typeof language !== "string" || !Array.isArray(match)) {
-    return undefined;
-  }
-
-  const sanitizedMatch = match.filter((item): item is string => typeof item === "string" && item.trim().length > 0);
-  if (sanitizedMatch.length === 0) {
-    return undefined;
-  }
-
-  return {
-    language,
-    match: sanitizedMatch,
-    problemDirTemplate:
-      typeof problemDirTemplate === "string" && problemDirTemplate.trim().length > 0
-        ? problemDirTemplate
-        : "{{dir}}"
-  };
-}
-
 function sanitizeCasePattern(value: string, fallback: string): string {
   const normalized = toCasePattern(value);
   return normalized.includes(CASE_NAME_TOKEN) ? value : fallback;
@@ -159,8 +103,4 @@ function toCasePattern(pattern: string): string {
 
 function escapeRegExp(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-}
-
-function cloneWatchTargets(targets: WatchTargetSetting[]): WatchTargetSetting[] {
-  return targets.map((target) => ({ ...target, match: [...target.match] }));
 }

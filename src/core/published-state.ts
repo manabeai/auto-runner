@@ -92,15 +92,15 @@ export function getStateTarget(state: unknown): RunTarget | undefined {
 
   const sourceFile = Reflect.get(target, "sourceFile");
   const problemDir = Reflect.get(target, "problemDir");
-  const language = Reflect.get(target, "language");
-  if (typeof sourceFile !== "string" || typeof problemDir !== "string" || typeof language !== "string") {
+  const profileName = Reflect.get(target, "profileName");
+  if (typeof sourceFile !== "string" || typeof problemDir !== "string" || typeof profileName !== "string") {
     return undefined;
   }
 
   return {
     sourceFile,
     problemDir,
-    language: language as RunTarget["language"]
+    profileName: profileName as RunTarget["profileName"]
   };
 }
 

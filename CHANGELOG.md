@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0
+
+- Simplify configuration by removing `autoRunner.watch.targets`
+- Move `problemDirTemplate` into command profiles and make profiles the single source of file matching
+- Rename run target metadata from `language` to `profileName`
+- Update docs and settings examples to match the new profile-centered configuration model
+
 ## 0.0.2
 
 - Rename the extension to Sample Judge for Marketplace publishing

@@ -3,8 +3,16 @@
   "displayName": "Sample Judge",
   "publisher": "manabeai",
   "description": "Run competitive programming sample tests automatically and inspect stdout/stderr in a dedicated preview panel.",
-  "version": "0.0.2",
+  "version": "0.3.0",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/manabeai/auto-runner.git"
+  },
+  "homepage": "https://github.com/manabeai/auto-runner",
+  "bugs": {
+    "url": "https://github.com/manabeai/auto-runner/issues"
+  },
   "categories": [
     "Other"
   ],
@@ -73,6 +81,10 @@
                 "type": "string",
                 "description": "Optional working directory template. Defaults to the source file directory."
               },
+              "problemDirTemplate": {
+                "type": "string",
+                "description": "Optional template used to resolve the problem directory. Defaults to {{dir}}."
+              },
               "env": {
                 "type": "object",
                 "description": "Optional environment variables merged into the current process environment.",
@@ -83,48 +95,6 @@
               "timeoutMs": {
                 "type": "number",
                 "description": "Optional timeout in milliseconds for build and run commands."
-              }
-            }
-          }
-        },
-        "autoRunner.watch.targets": {
-          "type": "array",
-          "default": [
-            {
-              "language": "rust",
-              "match": ["**/main.rs"],
-              "problemDirTemplate": "{{dir}}"
-            },
-            {
-              "language": "python",
-              "match": ["**/main.py"],
-              "problemDirTemplate": "{{dir}}"
-            },
-            {
-              "language": "cpp",
-              "match": ["**/main.cpp"],
-              "problemDirTemplate": "{{dir}}"
-            }
-          ],
-          "description": "File patterns that trigger Sample Judge, plus how to resolve the problem directory for each match.",
-          "items": {
-            "type": "object",
-            "required": ["language", "match"],
-            "properties": {
-              "language": {
-                "type": "string",
-                "description": "Display language label for the matched source file."
-              },
-              "match": {
-                "type": "array",
-                "description": "Glob patterns matched against saved file paths.",
-                "items": {
-                  "type": "string"
-                }
-              },
-              "problemDirTemplate": {
-                "type": "string",
-                "description": "Template used to resolve the problem directory. Supports {{file}}, {{fileName}}, {{dir}}, and {{problemName}}."
               }
             }
           }
